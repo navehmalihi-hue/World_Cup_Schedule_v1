@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIFA World Cup 2026 Schedule</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: #0a0e1a; color: #e0e6f0; min-height: 100vh; }
+  
+  header {
+    background: linear-gradient(135deg, #1a237e, #006400);
+    padding: 20px;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.5);
+  }
+  header h1 { font-size: 1.6rem; font-weight: 700; color: #fff; letter-spacing: 1px; }
+  header p { color: #a0b0c0; font-size: 0.85rem; margin-top: 4px; }
+
+  .controls {
+    padding: 16px 20px;
+    background: #0f1525;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    border-bottom: 1px solid #1e2a3a;
+  }
+  .controls label { font-size: 0.8rem; color: #7a90a8; text-transform: uppercase; letter-spacing: 1px; }
+  
+  .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex: 1;
+  }
+
+  .filter-btn {
+    padding: 6px 14px;
+    border: 1px solid #2a3a4a;
+    background: #151d2e;
+    color: #8aa0b8;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .filter-btn:hover { border-color: #4a90d9; color: #4a90d9; }
+  .filter-btn.active { background: #1a4a8a; border-color: #4a90d9; color: #fff; }
+
+  .search-input {
+    padding: 7px 14px;
+    background: #151d2e;
+    border: 1px solid #2a3a4a;
+    border-radius: 20px;
+    color: #e0e6f0;
+    font-size: 0.85rem;
+    width: 200px;
+    outline: none;
+  }
+  .search-input:focus { border-color: #4a90d9; }
+  .search-input::placeholder { color: #4a5a6a; }
+
+  .stats-bar {
+    padding: 10px 20px;
+    background: #0d1422;
+    font-size: 0.8rem;
+    color: #6a8a9a;
+    border-bottom: 1px solid #1e2a3a;
+  }
+  .stats-bar span { color: #4a90d9; font-weight: 600; }
+
+  .main { padding: 16px 20px; max-width: 1200px; margin: 0 auto; }
+
+  .day-group { margin-bottom: 24px; }
+  .day-header {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #4a90d9;
+    padding: 6px 0;
+    border-bottom: 1px solid #1e2a3a;
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+
+  .games-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 10px;
+  }
+
+  .game-card {
+    background: #111826;
+    border: 1px solid #1e2a3a;
+    border-radius: 10px;
+    padding: 14px;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .game-card:hover { border-color: #4a90d9; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(74,144,217,0.15); }
+  .game-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .game-card.usa::before { background: linear-gradient(90deg, #B22234, #3C3B6E); }
+  .game-card.mexico::before { background: linear-gradient(90deg, #006847, #CE1126); }
+  .game-card.canada::before { background: linear-gradient(90deg, #FF0000, #FFFFFF); }
+
+  .game-card.texas-spotlight {
+    background: #1a1000;
+    border-color: #ff8c00;
+    box-shadow: 0 0 12px rgba(255,140,0,0.25);
+  }
+  .game-card.texas-spotlight::before { background: linear-gradient(90deg, #ff6600, #ffcc00); }
+  .game-card.texas-spotlight .game-time { color: #ffaa33; }
+  .game-card.texas-spotlight .game-matchup { color: #ffe8b0; }
+  .game-card.texas-spotlight .venue-dot { background: #ff8c00 !important; }
+  .game-card.texas-spotlight .venue-name { color: #ffaa55; }
+  .game-card.texas-spotlight .venue-state { color: #cc7700; }
+  .game-card.texas-spotlight .group-badge { background: #2a1800; color: #ffaa33; border: 1px solid #ff8c0055; }
+  .game-card.texas-spotlight:hover { border-color: #ffaa00; box-shadow: 0 4px 20px rgba(255,140,0,0.4); }
+  .texas-tag {
+    font-size: 0.6rem;
+    background: #ff8c00;
+    color: #000;
+    padding: 1px 6px;
+    border-radius: 8px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-left: 6px;
+  }
+
+  .game-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+  .game-round { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 1px; color: #5a7a8a; }
+  .game-time { font-size: 0.85rem; font-weight: 700; color: #4a90d9; }
+  
+  .game-matchup {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #d0e0f0;
+    margin: 6px 0;
+    line-height: 1.3;
+  }
+  .vs { color: #4a5a6a; font-weight: 400; font-size: 0.8rem; margin: 0 4px; }
+
+  .game-venue {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    font-size: 0.78rem;
+    color: #6a8a9a;
+  }
+  .venue-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .usa .venue-dot { background: #4a90d9; }
+  .mexico .venue-dot { background: #50c878; }
+  .canada .venue-dot { background: #ff6b6b; }
+
+  .venue-name { color: #8aacbe; }
+  .venue-state { color: #5a7a8a; }
+
+  .group-badge {
+    display: inline-block;
+    font-size: 0.6rem;
+    padding: 2px 7px;
+    border-radius: 10px;
+    background: #1a2a3a;
+    color: #4a8ab0;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .no-results {
+    text-align: center;
+    padding: 60px;
+    color: #4a5a6a;
+    font-size: 1.1rem;
+  }
+
+  @media (max-width: 600px) {
+    .games-grid { grid-template-columns: 1fr; }
+    header h1 { font-size: 1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⚽ FIFA World Cup 2026 Schedule</html>
+  <p>All times in Central (CT) · 104 matches across USA, Mexico & Canada</p>
+</header>
+
+<div class="controls">
+  <label>Host Region:</label>
+  <div class="filter-group" id="filterButtons"></div>
+  <input type="text" class="search-input" id="searchInput" placeholder="Search teams or venue...">
+</div>
+
+<div class="stats-bar" id="statsBar"></div>
+
+<main class="main" id="mainContent"></main>
+
+<script>
+// All times converted from ET to CT (subtract 1 hour)
+// ET 12am = CT 11pm previous day, ET 12pm = CT 11am, etc.
+// For display we show CT times
+
+function etToCt(etTime, date) {
+  // Parse ET time string like "3 p.m.", "10 p.m.", "12 p.m.", "12 a.m."
+  // Returns CT time string
+  let [time, period] = etTime.split(' ');
+  let [h, m] = time.includes(':') ? time.split(':').map(Number) : [parseInt(time), 0];
+  
+  // Convert to 24h
+  if (period === 'p.m.' && h !== 12) h += 12;
+  if (period === 'a.m.' && h === 12) h = 0;
+  
+  // Subtract 1 for CT
+  h -= 1;
+  
+  let newDate = date;
+  if (h < 0) { h += 24; newDate = adjustDate(date, -1); }
+  
+  let dispH = h % 12 || 12;
+  let dispPeriod = h < 12 ? 'AM' : 'PM';
+  let dispM = m === 0 ? '' : `:${String(m).padStart(2,'0')}`;
+  
+  return { time: `${dispH}${dispM} ${dispPeriod} CT`, date: newDate };
+}
+
+function adjustDate(dateStr, days) {
+  let d = new Date(dateStr + 'T12:00:00');
+  d.setDate(d.getDate() + days);
+  return d.toISOString().split('T')[0];
+}
+
+function formatDisplayDate(dateStr) {
+  let d = new Date(dateStr + 'T12:00:00');
+  return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+}
+
+const VENUES = {
+  'Atlanta': { state: 'Georgia', country: 'USA', stadium: 'Mercedes-Benz Stadium', stateCode: 'GA' },
+  'Boston': { state: 'Massachusetts', country: 'USA', stadium: 'Gillette Stadium', stateCode: 'MA' },
+  'Dallas': { state: 'Texas', country: 'USA', stadium: 'AT&T Stadium', stateCode: 'TX' },
+  'Houston': { state: 'Texas', country: 'USA', stadium: 'NRG Stadium', stateCode: 'TX' },
+  'Kansas City': { state: 'Missouri/Kansas', country: 'USA', stadium: 'Arrowhead Stadium', stateCode: 'MO' },
+  'Los Angeles': { state: 'California', country: 'USA', stadium: 'SoFi Stadium', stateCode: 'CA' },
+  'Miami': { state: 'Florida', country: 'USA', stadium: 'Hard Rock Stadium', stateCode: 'FL' },
+  'New York / New Jersey': { state: 'New Jersey', country: 'USA', stadium: 'MetLife Stadium', stateCode: 'NJ' },
+  'Philadelphia': { state: 'Pennsylvania', country: 'USA', stadium: 'Lincoln Financial Field', stateCode: 'PA' },
+  'Seattle': { state: 'Washington', country: 'USA', stadium: 'Lumen Field', stateCode: 'WA' },
+  'San Francisco': { state: 'California', country: 'USA', stadium: 'Levi\'s Stadium', stateCode: 'CA' },
+  'Toronto': { state: 'Ontario', country: 'Canada', stadium: 'BMO Field', stateCode: 'ON' },
+  'Vancouver': { state: 'British Columbia', country: 'Canada', stadium: 'BC Place', stateCode: 'BC' },
+  'Mexico City': { state: 'Mexico City', country: 'Mexico', stadium: 'Estadio Azteca', stateCode: 'MX' },
+  'Guadalajara': { state: 'Jalisco', country: 'Mexico', stadium: 'Estadio Akron', stateCode: 'JAL' },
+  'Monterrey': { state: 'Nuevo León', country: 'Mexico', stadium: 'Estadio BBVA', stateCode: 'NL' },
+};
+
+// Raw games - date in YYYY-MM-DD, etTime in ET
+const RAW_GAMES = [
+  // June 11
+  { date:'2026-06-11', etTime:'3 p.m.', home:'Mexico', away:'South Africa', round:'Group A', venue:'Mexico City' },
+  { date:'2026-06-11', etTime:'10 p.m.', home:'South Korea', away:'UEFA Playoff D', round:'Group A', venue:'Guadalajara' },
+  // June 12
+  { date:'2026-06-12', etTime:'3 p.m.', home:'Canada', away:'UEFA Playoff A', round:'Group B', venue:'Toronto' },
+  { date:'2026-06-12', etTime:'9 p.m.', home:'USA', away:'Paraguay', round:'Group D', venue:'Los Angeles' },
+  // June 13
+  { date:'2026-06-13', etTime:'12 a.m.', home:'Australia', away:'UEFA Playoff C', round:'Group D', venue:'Vancouver' },
+  { date:'2026-06-13', etTime:'3 p.m.', home:'Qatar', away:'Switzerland', round:'Group G', venue:'San Francisco' },
+  { date:'2026-06-13', etTime:'6 p.m.', home:'Brazil', away:'Morocco', round:'Group C', venue:'New York / New Jersey' },
+  { date:'2026-06-13', etTime:'9 p.m.', home:'Haiti', away:'Scotland', round:'Group C', venue:'Boston' },
+  // June 14
+  { date:'2026-06-14', etTime:'1 p.m.', home:'Germany', away:'Curaçao', round:'Group J', venue:'Houston' },
+  { date:'2026-06-14', etTime:'4 p.m.', home:'Netherlands', away:'Japan', round:'Group E', venue:'Dallas' },
+  { date:'2026-06-14', etTime:'7 p.m.', home:'Côte d\'Ivoire', away:'Ecuador', round:'Group F', venue:'Philadelphia' },
+  { date:'2026-06-14', etTime:'10 p.m.', home:'UEFA Playoff B', away:'Tunisia', round:'Group E', venue:'Monterrey' },
+  // June 15
+  { date:'2026-06-15', etTime:'12 p.m.', home:'Spain', away:'Cape Verde', round:'Group H', venue:'Atlanta' },
+  { date:'2026-06-15', etTime:'3 p.m.', home:'Belgium', away:'Egypt', round:'Group K', venue:'Seattle' },
+  { date:'2026-06-15', etTime:'6 p.m.', home:'Saudi Arabia', away:'Uruguay', round:'Group H', venue:'Miami' },
+  { date:'2026-06-15', etTime:'9 p.m.', home:'Iran', away:'New Zealand', round:'Group K', venue:'Los Angeles' },
+  // June 16
+  { date:'2026-06-16', etTime:'12 a.m.', home:'Austria', away:'Jordan', round:'Group I', venue:'San Francisco' },
+  { date:'2026-06-16', etTime:'3 p.m.', home:'France', away:'Senegal', round:'Group I', venue:'New York / New Jersey' },
+  { date:'2026-06-16', etTime:'6 p.m.', home:'FIFA Playoff 2', away:'Norway', round:'Group I', venue:'Boston' },
+  { date:'2026-06-16', etTime:'9 p.m.', home:'Argentina', away:'Algeria', round:'Group L', venue:'Kansas City' },
+  // June 17
+  { date:'2026-06-17', etTime:'1 p.m.', home:'Portugal', away:'FIFA Playoff 1', round:'Group K', venue:'Houston' },
+  { date:'2026-06-17', etTime:'4 p.m.', home:'England', away:'Croatia', round:'Group L', venue:'Dallas' },
+  { date:'2026-06-17', etTime:'7 p.m.', home:'Ghana', away:'Panama', round:'Group L', venue:'Toronto' },
+  { date:'2026-06-17', etTime:'10 p.m.', home:'Uzbekistan', away:'Colombia', round:'Group J', venue:'Mexico City' },
+  // June 18
+  { date:'2026-06-18', etTime:'12 p.m.', home:'UEFA Playoff D', away:'South Africa', round:'Group A', venue:'Atlanta' },
+  { date:'2026-06-18', etTime:'3 p.m.', home:'Switzerland', away:'UEFA Playoff D', round:'Group G', venue:'Los Angeles' },
+  { date:'2026-06-18', etTime:'6 p.m.', home:'Canada', away:'Qatar', round:'Group B', venue:'Vancouver' },
+  { date:'2026-06-18', etTime:'9 p.m.', home:'Mexico', away:'Korea Republic', round:'Group A', venue:'Guadalajara' },
+  // June 19
+  { date:'2026-06-19', etTime:'12 a.m.', home:'UEFA Playoff C', away:'Paraguay', round:'Group D', venue:'San Francisco' },
+  { date:'2026-06-19', etTime:'3 p.m.', home:'USA', away:'Australia', round:'Group D', venue:'Seattle' },
+  { date:'2026-06-19', etTime:'6 p.m.', home:'Scotland', away:'Morocco', round:'Group C', venue:'Boston' },
+  { date:'2026-06-19', etTime:'9 p.m.', home:'Brazil', away:'Haiti', round:'Group C', venue:'Philadelphia' },
+  // June 20
+  { date:'2026-06-20', etTime:'12 a.m.', home:'Tunisia', away:'Japan', round:'Group E', venue:'Monterrey' },
+  { date:'2026-06-20', etTime:'1 p.m.', home:'Netherlands', away:'UEFA Playoff B', round:'Group E', venue:'Houston' },
+  { date:'2026-06-20', etTime:'4 p.m.', home:'Germany', away:'Côte d\'Ivoire', round:'Group J', venue:'Toronto' },
+  { date:'2026-06-20', etTime:'8 p.m.', home:'Ecuador', away:'Curaçao', round:'Group F', venue:'Kansas City' },
+  // June 21
+  { date:'2026-06-21', etTime:'12 p.m.', home:'Spain', away:'Saudi Arabia', round:'Group H', venue:'Atlanta' },
+  { date:'2026-06-21', etTime:'3 p.m.', home:'Belgium', away:'Iran', round:'Group K', venue:'Los Angeles' },
+  { date:'2026-06-21', etTime:'6 p.m.', home:'Uruguay', away:'Cape Verde', round:'Group H', venue:'Miami' },
+  { date:'2026-06-21', etTime:'9 p.m.', home:'New Zealand', away:'Egypt', round:'Group K', venue:'Vancouver' },
+  // June 22
+  { date:'2026-06-22', etTime:'1 p.m.', home:'Argentina', away:'Austria', round:'Group L', venue:'Dallas' },
+  { date:'2026-06-22', etTime:'5 p.m.', home:'France', away:'FIFA Playoff 2', round:'Group I', venue:'Philadelphia' },
+  { date:'2026-06-22', etTime:'8 p.m.', home:'Norway', away:'Senegal', round:'Group I', venue:'New York / New Jersey' },
+  { date:'2026-06-22', etTime:'11 p.m.', home:'Jordan', away:'Algeria', round:'Group L', venue:'San Francisco' },
+  // June 23
+  { date:'2026-06-23', etTime:'1 p.m.', home:'Portugal', away:'Uzbekistan', round:'Group K', venue:'Houston' },
+  { date:'2026-06-23', etTime:'4 p.m.', home:'England', away:'Ghana', round:'Group L', venue:'Boston' },
+  { date:'2026-06-23', etTime:'7 p.m.', home:'Panama', away:'Croatia', round:'Group L', venue:'Toronto' },
+  { date:'2026-06-23', etTime:'10 p.m.', home:'Colombia', away:'FIFA Playoff 1', round:'Group J', venue:'Guadalajara' },
+  // June 24
+  { date:'2026-06-24', etTime:'3 p.m.', home:'Switzerland', away:'Canada', round:'Group B', venue:'Vancouver' },
+  { date:'2026-06-24', etTime:'3 p.m.', home:'UEFA Playoff A', away:'Qatar', round:'Group B', venue:'Seattle' },
+  { date:'2026-06-24', etTime:'6 p.m.', home:'Scotland', away:'Brazil', round:'Group C', venue:'Miami' },
+  { date:'2026-06-24', etTime:'6 p.m.', home:'Morocco', away:'Haiti', round:'Group C', venue:'Atlanta' },
+  { date:'2026-06-24', etTime:'9 p.m.', home:'UEFA Playoff D', away:'Mexico', round:'Group A', venue:'Mexico City' },
+  { date:'2026-06-24', etTime:'9 p.m.', home:'South Africa', away:'Korea Republic', round:'Group A', venue:'Monterrey' },
+  // June 25
+  { date:'2026-06-25', etTime:'4 p.m.', home:'Curaçao', away:'Côte d\'Ivoire', round:'Group F', venue:'Philadelphia' },
+  { date:'2026-06-25', etTime:'4 p.m.', home:'Ecuador', away:'Germany', round:'Group J', venue:'New York / New Jersey' },
+  { date:'2026-06-25', etTime:'7 p.m.', home:'Japan', away:'UEFA Playoff B', round:'Group E', venue:'Dallas' },
+  { date:'2026-06-25', etTime:'7 p.m.', home:'Tunisia', away:'Netherlands', round:'Group E', venue:'Kansas City' },
+  { date:'2026-06-25', etTime:'10 p.m.', home:'USA', away:'UEFA Playoff C', round:'Group D', venue:'Los Angeles' },
+  { date:'2026-06-25', etTime:'10 p.m.', home:'Paraguay', away:'Australia', round:'Group D', venue:'San Francisco' },
+  // June 26
+  { date:'2026-06-26', etTime:'3 p.m.', home:'Norway', away:'France', round:'Group I', venue:'Boston' },
+  { date:'2026-06-26', etTime:'3 p.m.', home:'Senegal', away:'FIFA Playoff 2', round:'Group I', venue:'Toronto' },
+  { date:'2026-06-26', etTime:'8 p.m.', home:'Cape Verde', away:'Saudi Arabia', round:'Group H', venue:'Houston' },
+  { date:'2026-06-26', etTime:'8 p.m.', home:'Uruguay', away:'Spain', round:'Group H', venue:'Guadalajara' },
+  { date:'2026-06-26', etTime:'11 p.m.', home:'Egypt', away:'Iran', round:'Group K', venue:'Seattle' },
+  { date:'2026-06-26', etTime:'11 p.m.', home:'New Zealand', away:'Belgium', round:'Group K', venue:'Vancouver' },
+  // June 27
+  { date:'2026-06-27', etTime:'5 p.m.', home:'Panama', away:'England', round:'Group L', venue:'New York / New Jersey' },
+  { date:'2026-06-27', etTime:'5 p.m.', home:'Croatia', away:'Ghana', round:'Group L', venue:'Philadelphia' },
+  { date:'2026-06-27', etTime:'7:30 p.m.', home:'Colombia', away:'Portugal', round:'Group J', venue:'Miami' },
+  { date:'2026-06-27', etTime:'7:30 p.m.', home:'FIFA Playoff 1', away:'Uzbekistan', round:'Group K', venue:'Atlanta' },
+  { date:'2026-06-27', etTime:'10 p.m.', home:'Algeria', away:'Austria', round:'Group L', venue:'Kansas City' },
+  { date:'2026-06-27', etTime:'10 p.m.', home:'Jordan', away:'Argentina', round:'Group L', venue:'Dallas' },
+  // Round of 32
+  { date:'2026-06-28', etTime:'3 p.m.', home:'Group A Runners-up', away:'Group B Runners-up', round:'Round of 32', venue:'Los Angeles' },
+  { date:'2026-06-29', etTime:'1 p.m.', home:'Group C Winners', away:'Group F Runners-up', round:'Round of 32', venue:'Houston' },
+  { date:'2026-06-29', etTime:'4:30 p.m.', home:'Group E Winners', away:'Best 3rd (A/B/C/D/F)', round:'Round of 32', venue:'Boston' },
+  { date:'2026-06-29', etTime:'9 p.m.', home:'Group F Winners', away:'Group C Runners-up', round:'Round of 32', venue:'Monterrey' },
+  { date:'2026-06-30', etTime:'1 p.m.', home:'Group E Runners-up', away:'Group I Runners-up', round:'Round of 32', venue:'Dallas' },
+  { date:'2026-06-30', etTime:'5 p.m.', home:'Group I Winners', away:'Best 3rd (C/D/F/G/H)', round:'Round of 32', venue:'New York / New Jersey' },
+  { date:'2026-06-30', etTime:'9 p.m.', home:'Group A Winners', away:'Best 3rd (C/E/F/H/I)', round:'Round of 32', venue:'Mexico City' },
+  { date:'2026-07-01', etTime:'12 p.m.', home:'Group L Winners', away:'Best 3rd (E/H/I/J/K)', round:'Round of 32', venue:'Atlanta' },
+  { date:'2026-07-01', etTime:'4 p.m.', home:'Group G Winners', away:'Best 3rd (A/E/H/I/J)', round:'Round of 32', venue:'Seattle' },
+  { date:'2026-07-01', etTime:'8 p.m.', home:'Group D Winners', away:'Best 3rd (B/E/F/I/J)', round:'Round of 32', venue:'San Francisco' },
+  { date:'2026-07-02', etTime:'3 p.m.', home:'Group H Winners', away:'Group J Runners-up', round:'Round of 32', venue:'Los Angeles' },
+  { date:'2026-07-02', etTime:'7 p.m.', home:'Group K Runners-up', away:'Group L Runners-up', round:'Round of 32', venue:'Toronto' },
+  { date:'2026-07-02', etTime:'11 p.m.', home:'Group B Winners', away:'Best 3rd (E/F/G/I/J)', round:'Round of 32', venue:'Vancouver' },
+  { date:'2026-07-03', etTime:'2 p.m.', home:'Group D Runners-up', away:'Group G Runners-up', round:'Round of 32', venue:'Dallas' },
+  { date:'2026-07-03', etTime:'6 p.m.', home:'Group J Winners', away:'Group H Runners-up', round:'Round of 32', venue:'Miami' },
+  { date:'2026-07-03', etTime:'9:30 p.m.', home:'Group K Winners', away:'Best 3rd (D/E/I/J/L)', round:'Round of 32', venue:'Kansas City' },
+  // Round of 16
+  { date:'2026-07-04', etTime:'1 p.m.', home:'Winner M73', away:'Winner M75', round:'Round of 16', venue:'Houston' },
+  { date:'2026-07-04', etTime:'5 p.m.', home:'Winner M74', away:'Winner M77', round:'Round of 16', venue:'Philadelphia' },
+  { date:'2026-07-05', etTime:'4 p.m.', home:'Winner M76', away:'Winner M78', round:'Round of 16', venue:'New York / New Jersey' },
+  { date:'2026-07-05', etTime:'8 p.m.', home:'Winner M79', away:'Winner M80', round:'Round of 16', venue:'Mexico City' },
+  { date:'2026-07-06', etTime:'3 p.m.', home:'Winner M83', away:'Winner M84', round:'Round of 16', venue:'Dallas' },
+  { date:'2026-07-06', etTime:'8 p.m.', home:'Winner M81', away:'Winner M82', round:'Round of 16', venue:'Seattle' },
+  { date:'2026-07-07', etTime:'12 p.m.', home:'Winner M86', away:'Winner M88', round:'Round of 16', venue:'Atlanta' },
+  { date:'2026-07-07', etTime:'4 p.m.', home:'Winner M85', away:'Winner M87', round:'Round of 16', venue:'Vancouver' },
+  // Quarterfinals
+  { date:'2026-07-09', etTime:'4 p.m.', home:'QF Match 1', away:'', round:'Quarterfinal', venue:'Boston' },
+  { date:'2026-07-09', etTime:'9 p.m.', home:'QF Match 2', away:'', round:'Quarterfinal', venue:'Monterrey' },
+  { date:'2026-07-10', etTime:'3 p.m.', home:'QF Match 3', away:'', round:'Quarterfinal', venue:'Los Angeles' },
+  { date:'2026-07-11', etTime:'5 p.m.', home:'QF Match 4', away:'', round:'Quarterfinal', venue:'Miami' },
+  { date:'2026-07-11', etTime:'9 p.m.', home:'QF Match 5', away:'', round:'Quarterfinal', venue:'Kansas City' },
+  // Semifinals
+  { date:'2026-07-14', etTime:'3 p.m.', home:'Semifinal 1', away:'', round:'Semifinal', venue:'Dallas' },
+  { date:'2026-07-15', etTime:'3 p.m.', home:'Semifinal 2', away:'', round:'Semifinal', venue:'Atlanta' },
+  // Third place
+  { date:'2026-07-18', etTime:'5 p.m.', home:'3rd Place Match', away:'', round:'Third Place', venue:'Miami' },
+  // Final
+  { date:'2026-07-19', etTime:'3 p.m.', home:'World Cup Final', away:'', round:'Final', venue:'New York / New Jersey' },
+];
+
+// Process games: convert to CT
+const GAMES = RAW_GAMES.map((g, i) => {
+  const ct = etToCt(g.etTime, g.date);
+  const v = VENUES[g.venue];
+  return {
+    ...g,
+    id: i,
+    ctTime: ct.time,
+    ctDate: ct.date,
+    venueInfo: v,
+    country: v.country,
+    stateCode: v.stateCode,
+    matchup: g.away ? `${g.home} vs ${g.away}` : g.home,
+  };
+});
+
+// Build filter options
+const regions = ['All', 'USA', 'Mexico', 'Canada'];
+const stateMap = {};
+GAMES.forEach(g => {
+  const key = g.venueInfo.state;
+  if (!stateMap[key]) stateMap[key] = { country: g.country, venues: new Set() };
+  stateMap[key].venues.add(g.venue);
+});
+
+let activeFilter = 'All';
+let searchQuery = '';
+
+function renderFilters() {
+  const container = document.getElementById('filterButtons');
+  
+  // Country filters
+  const countryFilters = ['All', 'USA', 'Mexico', 'Canada'];
+  
+  // US state filters
+  const usStates = Object.keys(stateMap).filter(s => stateMap[s].country === 'USA').sort();
+  const mxStates = Object.keys(stateMap).filter(s => stateMap[s].country === 'Mexico').sort();
+  const caStates = Object.keys(stateMap).filter(s => stateMap[s].country === 'Canada').sort();
+  
+  const allFilters = [
+    ...countryFilters,
+    '---',
+    ...usStates,
+    '---MX',
+    ...mxStates,
+    '---CA',
+    ...caStates
+  ];
+  
+  container.innerHTML = '';
+  allFilters.forEach(f => {
+    if (f.startsWith('---')) return; // separator, skip
+    const btn = document.createElement('button');
+    btn.className = 'filter-btn' + (f === activeFilter ? ' active' : '');
+    btn.textContent = f;
+    btn.onclick = () => {
+      activeFilter = f;
+      renderAll();
+    };
+    container.appendChild(btn);
+  });
+}
+
+function getFilteredGames() {
+  return GAMES.filter(g => {
+    const passFilter = activeFilter === 'All' || 
+      g.country === activeFilter ||
+      g.venueInfo.state === activeFilter;
+    
+    const passSearch = !searchQuery || 
+      g.matchup.toLowerCase().includes(searchQuery) ||
+      g.venue.toLowerCase().includes(searchQuery) ||
+      g.venueInfo.stadium.toLowerCase().includes(searchQuery) ||
+      g.venueInfo.state.toLowerCase().includes(searchQuery);
+    
+    return passFilter && passSearch;
+  });
+}
+
+function renderGames() {
+  const games = getFilteredGames();
+  const main = document.getElementById('mainContent');
+  const stats = document.getElementById('statsBar');
+  
+  stats.innerHTML = `Showing <span>${games.length}</span> of <span>104</span> matches`;
+  
+  if (games.length === 0) {
+    main.innerHTML = '<div class="no-results">No matches found. Try a different filter.</div>';
+    return;
+  }
+  
+  // Group by CT date
+  const byDate = {};
+  games.forEach(g => {
+    if (!byDate[g.ctDate]) byDate[g.ctDate] = [];
+    byDate[g.ctDate].push(g);
+  });
+  
+  const sortedDates = Object.keys(byDate).sort();
+  
+  main.innerHTML = sortedDates.map(date => {
+    const dayGames = byDate[date];
+    return `
+      <div class="day-group">
+        <div class="day-header">${formatDisplayDate(date)}</div>
+        <div class="games-grid">
+          ${dayGames.map(g => renderCard(g)).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function isTexasSpotlight(g) {
+  const texasVenues = ['Dallas', 'Houston'];
+  if (!texasVenues.includes(g.venue)) return false;
+  // CT dates 2026-07-03 through 2026-07-06 inclusive
+  return g.ctDate >= '2026-07-03' && g.ctDate <= '2026-07-06';
+}
+
+function renderCard(g) {
+  const cc = g.country === 'USA' ? 'usa' : g.country === 'Mexico' ? 'mexico' : 'canada';
+  const spotlight = isTexasSpotlight(g);
+  const matchDisplay = g.away ? `${g.home} <span class="vs">vs</span> ${g.away}` : g.home;
+  const texasTag = spotlight ? '<span class="texas-tag">🤠 TEXAS</span>' : '';
+
+  return `
+    <div class="game-card ${cc}${spotlight ? ' texas-spotlight' : ''}">
+      <div class="game-header">
+        <span class="group-badge">${g.round}${texasTag}</span>
+        <span class="game-time">${g.ctTime}</span>
+      </div>
+      <div class="game-matchup">${matchDisplay}</div>
+      <div class="game-venue">
+        <div class="venue-dot"></div>
+        <span class="venue-name">${g.venueInfo.stadium}</span>
+        <span class="venue-state">· ${g.venue}, ${g.venueInfo.state}</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderAll() {
+  renderFilters();
+  renderGames();
+}
+
+document.getElementById('searchInput').addEventListener('input', e => {
+  searchQuery = e.target.value.toLowerCase();
+  renderGames();
+});
+
+renderAll();
+</script>
+</body>
+</html>
